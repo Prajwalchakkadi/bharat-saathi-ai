@@ -75,7 +75,7 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
         self.wfile.write(body)
@@ -83,8 +83,28 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self.send_json({"ok": True})
 
+    def do_HEAD(self):
+        if self.path in ("/", "/api/health"):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", "0")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+        else:
+            self.send_response(404)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
     def do_GET(self):
-        if self.path == "/api/health":
+        if self.path == "/":
+            self.send_json({
+                "status": "online",
+                "assistant": "ಭಾರತ ಸಾಥಿ AI",
+                "message": "Welcome to Bharat Saathi AI API",
+                "health": "/api/health",
+                "chat": "/api/chat"
+            })
+        elif self.path == "/api/health":
             self.send_json({
                 "status": "online",
                 "assistant": "ಭಾರತ ಸಾಥಿ AI",
