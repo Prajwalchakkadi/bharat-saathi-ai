@@ -631,7 +631,10 @@ async function handleMessage(message, selectedService = "general", image = null)
       requestBody.image = await fileToGeminiImage(sharedAttachmentFile);
     }
 
-    const API_BASE_URL = window.BHARAT_SAATHI_API_URL || "http://127.0.0.1:8001";
+    const API_BASE_URL = window.BHARAT_SAATHI_API_URL ||
+      ((location.hostname === "localhost" || location.hostname === "127.0.0.1")
+        ? "http://127.0.0.1:8001"
+        : "https://bharat-saathi-ai.onrender.com");
 
     const result = await fetch(`${API_BASE_URL}/api/chat`, {
       method: "POST",
