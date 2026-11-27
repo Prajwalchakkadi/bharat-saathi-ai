@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#047857">
+    <title>ಭಾರತ ಸಾಥಿ AI | India Speaks. AI Understands.</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="brand">
+            <div class="brand-icon">🇮🇳</div>
+            <div>
+                <h2>ಭಾರತ ಸಾಥಿ AI</h2>
+                <p>India Speaks. AI Understands.</p>
+            </div>
+        </div>
+        <button type="button" id="historyNavButton">🕘 History</button>
+        <select id="language">
+            <option value="en-IN">English</option>
+            <option value="kn-IN">ಕನ್ನಡ</option>
+            <option value="hi-IN">हिन्दी</option>
+        </select>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <span class="tag">YOUR PERSONAL AI COMPANION</span>
+            <h1>Namaste! 🙏<br>How can I help you today?</h1>
+            <p>Speak naturally in your own language. Your digital assistant is here to help.</p>
+
+            <div class="ai-orb-scene" aria-label="Animated AI assistant">
+                <div class="ai-orb-ring ring-one"></div>
+                <div class="ai-orb-ring ring-two"></div>
+                <div class="ai-orb">
+                    <div class="orb-core">AI</div>
+                    <span class="orb-spark spark-one"></span>
+                    <span class="orb-spark spark-two"></span>
+                    <span class="orb-spark spark-three"></span>
+                </div>
+                <div class="orb-caption">YOUR INTELLIGENT COMPANION</div>
+            </div>
+
+            <div class="voice-box">
+                <button id="micButton" aria-label="Start voice assistant">
+                    🎙️
+                </button>
+                <h3>Talk to ಭಾರತ ಸಾಥಿ</h3>
+                <p id="status">Tap the microphone and start speaking</p>
+                <div class="chat-input">
+                    <input id="userInput" placeholder="Type your message here...">
+                    <button type="button" id="attachmentButton" aria-label="Attach photo or document">＋</button>
+                    <button id="sendButton">Send ➤</button>
+                </div>
+                <div id="attachmentMenu" hidden>
+                    <button type="button" id="chooseAttachment">📁 Photo / Document</button>
+                    <button type="button" id="captureAttachment">📷 Take Photo</button>
+                </div>
+                <input id="sharedAttachmentInput" type="file"
+                       accept="image/jpeg,image/png,image/webp,application/pdf" hidden>
+                <input id="sharedCameraInput" type="file"
+                       accept="image/*" capture="environment" hidden>
+                <p id="attachmentStatus" aria-live="polite"></p>
+            </div>
+            <div id="response" class="response">
+                Your AI responses will appear here.
+            </div>
+
+        </section>
+
+        <section class="history-page" id="historyPanel" hidden>
+            <div class="section-heading">
+                <span class="tag">YOUR SAVED CONVERSATIONS</span>
+                <h2>🕘 Chat History</h2>
+                <p>Revisit your previous questions and AI answers.</p>
+            </div>
+            <button type="button" id="backToAssistant">← Back to Assistant</button>
+            <button type="button" id="clearHistory">Clear History</button>
+            <div id="historyList">
+                <p>Your conversations will appear here.</p>
+            </div>
+        </section>
+
+        <section class="services">
+    <div class="section-heading services-heading">
+        <div>
+            <span class="tag">EXPLORE SERVICES</span>
+            <h2>Your Saathis</h2>
+            <p>One platform. Eight helpful companions.</p>
+        </div>
+        <button type="button" id="servicesMenuButton"
+                class="services-menu-button"
+                aria-label="Show services"
+                aria-expanded="false">⋮</button>
+    </div>
+
+    <div class="service-grid" id="servicesMenu" hidden>
+        <button class="service-card" data-service="Student">
+            <span>🎓</span><h3>Student Saathi</h3>
+            <p>Learning and education assistance</p>
+        </button>
+        <button class="service-card" data-service="Bank">
+            <span>🏦</span><h3>Bank Saathi</h3>
+            <p>Understand banking messages</p>
+        </button>
+        <button class="service-card" data-service="Drishti">
+            <span>👁️</span><h3>Drishti Saathi</h3>
+            <p>Document reading and accessibility</p>
+        </button>
+        <button class="service-card" data-service="Shopping">
+            <span>🛍️</span><h3>Shopping Saathi</h3>
+            <p>Discover books and products</p>
+        </button>
+        <button class="service-card" data-service="Story">
+            <span>📖</span><h3>Story Saathi</h3>
+            <p>Stories in your language</p>
+        </button>
+        <button class="service-card" data-service="Health">
+            <span>❤️</span><h3>Health Saathi</h3>
+            <p>General health information</p>
+        </button>
+        <button class="service-card" data-service="Jan Seva">
+            <span>🏛️</span><h3>Jan Seva Saathi</h3>
+            <p>Government service guidance</p>
+        </button>
+        <button class="service-card" data-service="Family">
+            <span>👨‍👩‍👧</span><h3>Family Saathi</h3>
+            <p>Reminders and daily assistance</p>
+        </button>
+        <button type="button" class="service-card" id="historyMenuButton">
+            <span>🕘</span><h3>Chat History</h3>
+            <p>Revisit your previous conversations</p>
+        </button>
+    </div>
+</section>
+
+        <section class="student-panel" id="studentPanel" hidden>
+            <div class="section-heading">
+                <span class="tag">YOUR PERSONAL AI TUTOR</span>
+                <h2>🎓 Student Saathi</h2>
+                <p>Learn smarter with AI-powered study tools.</p>
+            </div>
+
+            <div class="student-tools">
+                <label for="studentSubject">Choose your subject</label>
+                <select id="studentSubject">
+                    <option value="Engineering Mathematics">Engineering Mathematics</option>
+                    <option value="Engineering Physics">Engineering Physics</option>
+                    <option value="Basic Electrical Engineering">Basic Electrical Engineering</option>
+                    <option value="C Programming">C Programming</option>
+                    <option value="School Mathematics">School Mathematics</option>
+                    <option value="School Science">School Science</option>
+                    <option value="Other">Other subject</option>
+                </select>
+
+                <label for="studentTopic">Enter your topic or chapter</label>
+                <input id="studentTopic" type="text" placeholder="Example: Ohm's Law, Matrices, C loops...">
+
+                <div class="student-actions">
+                    <button type="button" data-learning-action="tutor">📘 Explain Topic</button>
+                    <button type="button" data-learning-action="quiz">🧠 Generate MCQ Quiz</button>
+                    <button type="button" data-learning-action="planner">📅 Make Study Plan</button>
+                    <button type="button" data-learning-action="notes">📝 Generate Notes</button>
+                </div>
+                <p class="student-hint">Choose a subject, enter a topic and select a learning tool. You can also ask questions using the microphone above.</p>
+            </div>
+        </section>
+
+        <section class="student-panel" id="bankPanel" hidden>
+            <div class="section-heading">
+                <span class="tag">YOUR DIGITAL BANKING GUIDE</span>
+                <h2>🏦 Bank Saathi</h2>
+                <p>Understand banking, payments and financial safety.</p>
+            </div>
+
+            <div class="student-tools">
+                <label for="bankTopic">What banking help do you need?</label>
+                <div class="student-actions">
+                    <button type="button" data-bank-action="upi">📱 UPI Help</button>
+                    <button type="button" data-bank-action="atm">💳 ATM & Debit Card</button>
+                    <button type="button" data-bank-action="loan">🏠 Loan & EMI</button>
+                    <button type="button" data-bank-action="fd">🏦 FD Information</button>
+                    <button type="button" data-bank-action="fraud">🛡️ Report Banking Fraud</button>
+                </div>
+
+                <div class="student-tools" id="emiCalculator">
+                    <h3>🧮 Loan EMI Calculator</h3>
+                    <label for="emiAmount">Loan amount (₹)</label>
+                    <input id="emiAmount" type="number" min="1" value="100000">
+
+                    <label for="emiRate">Annual interest rate (%)</label>
+                    <input id="emiRate" type="number" min="0" max="100" step="0.01" value="10">
+
+                    <label for="emiMonths">Loan tenure (months)</label>
+                    <input id="emiMonths" type="number" min="1" max="600" value="12">
+
+                    <button type="button" id="calculateEmi">Calculate EMI</button>
+                    <div id="emiResult" aria-live="polite">
+                        Enter your loan details and calculate your estimated EMI.
+                    </div>
+                    <p class="student-hint">Estimate only. Actual bank charges and repayment terms may differ.</p>
+                </div>
+
+                <div class="student-tools" id="fdCalculator">
+                    <h3>🏦 Fixed Deposit Calculator</h3>
+
+                    <label for="fdAmount">Deposit amount (₹)</label>
+                    <input id="fdAmount" type="number" min="1" value="50000">
+
+                    <label for="fdRate">Annual interest rate (%)</label>
+                    <input id="fdRate" type="number" min="0" max="100" step="0.01" value="7">
+
+                    <label for="fdYears">Investment period (years)</label>
+                    <input id="fdYears" type="number" min="0.01" max="50" step="0.01" value="2">
+
+                    <label for="fdFrequency">Compounding frequency</label>
+                    <select id="fdFrequency">
+                        <option value="4" selected>Quarterly</option>
+                        <option value="12">Monthly</option>
+                        <option value="2">Half-yearly</option>
+                        <option value="1">Yearly</option>
+                    </select>
+
+                    <button type="button" id="calculateFd">Calculate FD</button>
+
+                    <div id="fdResult" aria-live="polite">
+                        Enter your deposit details to estimate FD maturity.
+                    </div>
+
+                    <p class="student-hint">Illustrative estimate only. Actual bank rates, compounding rules and taxes may differ.</p>
+                </div>
+
+                <label for="bankTopic">Or type your banking question</label>
+                <input id="bankTopic" type="text" placeholder="Example: How does UPI work?">
+                <p class="student-hint">Never share your OTP, UPI PIN, ATM PIN or banking password.</p>
+            </div>
+        </section>
+
+        <section class="student-panel" id="shoppingPanel" hidden>
+            <div class="section-heading">
+                <span class="tag">YOUR SMART SHOPPING ASSISTANT</span>
+                <h2>🛍️ Shopping Saathi</h2>
+                <p>Find suitable products, understand specifications and shop smarter.</p>
+            </div>
+
+            <div class="student-tools">
+                <label for="shoppingCategory">What are you shopping for?</label>
+                <select id="shoppingCategory">
+                    <option value="Mobile phones">Mobile phones</option>
+                    <option value="Laptops">Laptops</option>
+                    <option value="Books">Books</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Clothing">Clothing</option>
+                    <option value="Home appliances">Home appliances</option>
+                    <option value="Other products">Other products</option>
+                </select>
+
+                <label for="shoppingBudget">Your budget (₹)</label>
+                <input id="shoppingBudget" type="number" min="0" placeholder="Example: 20000">
+
+                <label for="shoppingNeeds">Your requirements</label>
+                <textarea id="shoppingNeeds" rows="3" placeholder="Example: Good camera, battery and 5G support"></textarea>
+
+                <div class="student-actions">
+                    <button type="button" data-shopping-action="recommend">✨ Recommend Products</button>
+                    <button type="button" data-shopping-action="compare">⚖️ Compare Products</button>
+                    <button type="button" data-shopping-action="guide">🛡️ Safe Shopping Guide</button>
+                </div>
+
+                <label for="shoppingQuestion">Ask Shopping Saathi</label>
+                <input id="shoppingQuestion" type="text" placeholder="Ask about any product...">
+                <p class="student-hint">Prices and availability should be verified with the seller before purchasing.</p>
+            </div>
+        </section>
+
+        <section class="student-panel" id="drishtiPanel" hidden>
+            <div class="section-heading">
+                <span class="tag">YOUR VISUAL ACCESSIBILITY ASSISTANT</span>
+                <h2>👁️ Drishti Saathi</h2>
+                <p>Understand images, read documents and access visual information.</p>
+            </div>
+
+            <div class="student-tools">
+                <label for="drishtiImage">Choose a photo or PDF document</label>
+                <input id="drishtiImage" type="file"
+                       accept="image/jpeg,image/png,image/webp,application/pdf">
+
+                <button type="button" id="openDrishtiCamera">📷 Take a Photo</button>
+                <input id="drishtiCamera" type="file"
+                       accept="image/*" capture="environment" hidden>
+
+                <div id="drishtiPreview" aria-live="polite">
+                    Choose a photo, PDF document or take a new picture.
+                </div>
+
+                <label for="drishtiTask">What should Drishti Saathi do?</label>
+                <select id="drishtiTask">
+                    <option value="Describe this image in simple detail.">Describe this image</option>
+                    <option value="Read and explain all visible text in this image.">Read text from image</option>
+                    <option value="Identify the visible objects and explain what they are.">Identify objects</option>
+                    <option value="Explain this document in simple language.">Explain document</option>
+                </select>
+
+                <button type="button" id="analyzeDrishtiImage">🔍 Understand Image</button>
+
+                <label for="drishtiQuestion">Additional question (optional)</label>
+                <input id="drishtiQuestion" type="text" placeholder="Ask something about your image...">
+
+                <p class="student-hint">Check important medical, legal and safety information with a qualified person. Image analysis may make mistakes.</p>
+            </div>
+        </section>
+
+
+        <section class="student-panel" id="familyPanel" hidden>
+            <div class="section-heading">
+                <span class="tag">YOUR EVERYDAY FAMILY COMPANION</span>
+                <h2>👨‍👩‍👧 Family Saathi</h2>
+                <p>Friendly guidance for family life, parenting and everyday challenges.</p>
+            </div>
+            <div class="student-tools">
+                <label for="familyTopic">Choose a topic</label>
+                <select id="familyTopic">
+                    <option value="Family communication">Family communication</option>
+                    <option value="Parenting and child development">Parenting and child development</option>
+                    <option value="Family activities">Family activities</option>
+                    <option value="Daily household routines">Daily household routines</option>
+                    <option value="Relationships and resolving disagreements">Relationships and resolving disagreements</option>
+                    <option value="Elder care">Elder care</option>
+                </select>
+                <label for="familyQuestion">What would you like help with?</label>
+                <textarea id="familyQuestion" rows="3" placeholder="Describe your question or situation..."></textarea>
+                <div class="student-actions">
+                    <button type="button" data-family-action="advice">💚 Get Family Guidance</button>
+                    <button type="button" data-family-action="activities">🎉 Suggest Family Activities</button>
+                </div>
+                <p class="student-hint">For emergencies or situations involving harm, contact appropriate local support.</p>
+            </div>
+        </section>
+
+        <section class="student-panel" id="healthPanel" hidden>
+            <div class="section-heading">
+                <span class="tag">YOUR GENERAL WELLNESS COMPANION</span>
+                <h2>❤️ Health Saathi</h2>
+                <p>Understand everyday health, nutrition, fitness and wellness in simple language.</p>
+            </div>
+            <div class="student-tools">
+                <label for="healthTopic">Choose a health topic</label>
+                <select id="healthTopic">
+                    <option value="General health information">General health information</option>
+                    <option value="Nutrition and healthy eating">Nutrition and healthy eating</option>
+                    <option value="Fitness and exercise">Fitness and exercise</option>
+                    <option value="Sleep and daily wellness">Sleep and daily wellness</option>
+                    <option value="Understanding common symptoms">Understanding common symptoms</option>
+                    <option value="Preventive healthcare">Preventive healthcare</option>
+                </select>
+                <label for="healthQuestion">Ask Health Saathi</label>
+                <textarea id="healthQuestion" rows="3" placeholder="Ask a general health or wellness question..."></textarea>
+                <div class="student-actions">
+                    <button type="button" data-health-action="explain">❤️ Explain My Topic</button>
+                    <button type="button" data-health-action="tips">🌿 Healthy Daily Tips</button>
+                </div>
+                <p class="student-hint">Health Saathi provides general information, not diagnosis or treatment. Consult a qualified healthcare professional for personal medical advice. Seek emergency care for severe symptoms.</p>
+            </div>
+        </section>
+
+        <section class="student-panel" id="storyPanel" hidden>
+            <div class="section-heading">
+                <span class="tag">STORIES IN YOUR LANGUAGE</span>
+                <h2>📖 Story Saathi</h2>
+                <p>Discover imaginative stories, bedtime tales and inspiring lessons.</p>
+            </div>
+            <div class="student-tools">
+                <label for="storyType">Choose a story type</label>
+                <select id="storyType">
+                    <option value="Moral story">Moral story</option>
+                    <option value="Bedtime story">Bedtime story</option>
+                    <option value="Adventure story">Adventure story</option>
+                    <option value="Friendship story">Friendship story</option>
+                    <option value="Folk-inspired story">Folk-inspired story</option>
+                    <option value="Inspirational story">Inspirational story</option>
+                </select>
+                <label for="storyAge">Choose the audience</label>
+                <select id="storyAge">
+                    <option value="Young children">Young children</option>
+                    <option value="Children aged 8 to 12">Children aged 8 to 12</option>
+                    <option value="Teenagers">Teenagers</option>
+                    <option value="All ages">All ages</option>
+                </select>
+                <label for="storyLength">Story length</label>
+                <select id="storyLength">
+                    <option value="Short">Short</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Long">Long</option>
+                </select>
+                <label for="storyTopic">Story theme (optional)</label>
+                <input id="storyTopic" type="text" placeholder="Example: a clever rabbit, kindness, courage...">
+                <button type="button" id="generateStory">✨ Create My Story</button>
+                <p class="student-hint">Stories are generated in the language selected in the top menu.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>🇮🇳 ಭಾರತ ಸಾಥಿ AI · Technology for Everyone</p>
+    </footer>
+
+    <script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)'], ['$', '$']],
+    displayMath: [['\\[', '\\]'], ['$$', '$$']],
+    processEscapes: true
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  },
+  startup: {
+    typeset: false
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<script defer src="script.js"></script>
+</body>
+</html>
