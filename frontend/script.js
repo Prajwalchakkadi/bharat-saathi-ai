@@ -660,6 +660,9 @@ async function handleMessage(message, selectedService = "general", image = null)
 
   } catch (error) {
     console.error("Backend connection error:", error);
+    showResponse("DEBUG ERROR: " + String(error.message || error).slice(0, 500));
+    statusText.textContent = "Debugging backend connection";
+    return;
 
     if (image) {
       showResponse("Image analysis failed: " + String(error.message || error).slice(0, 500));
