@@ -643,7 +643,11 @@ async function handleMessage(message, selectedService = "general", image = null)
     const data = await result.json();
 
     if (!result.ok) {
-      throw new Error(data.error || "Backend request failed");
+      throw new Error(
+      data.details
+        ? `${data.error || "Backend request failed"}: ${data.details}`
+        : (data.error || "Backend request failed")
+    );
     }
 
     showResponse(data.reply, data.images || [], cleanMessage);
@@ -658,7 +662,7 @@ async function handleMessage(message, selectedService = "general", image = null)
     console.error("Backend connection error:", error);
 
     if (image) {
-      showResponse("I could not analyze the image. Please check your backend connection and try again.");
+      showResponse("Image analysis failed: " + String(error.message || error).slice(0, 500));
     } else {
       const service = detectService(cleanMessage);
       const lang = shortLanguage();
