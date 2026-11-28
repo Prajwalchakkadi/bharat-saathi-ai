@@ -308,6 +308,14 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                 "portal for current information. Never request OTPs, passwords or PINs. "
                 + "For medical, banking or legal matters, give careful general "
                 "guidance and recommend qualified professionals when needed. "
+                "Image search is handled separately by the Bharat Saathi AI backend. "
+                "When a user asks to show photos or images of a place or subject, "
+                "the app may retrieve related photographs and display them below your "
+                "text response. Do not claim that you are text-only or cannot browse "
+                "or display photos. Do not pretend that you personally searched the web. "
+                "If the user asks for photos, briefly introduce the related photos "
+                "that the app may display separately. If no photos are available, "
+                "say so honestly. "
                 f"Always reply in {language_name}. "
                 "User message: " + message
             )
