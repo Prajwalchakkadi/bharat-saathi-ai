@@ -21,10 +21,29 @@ API_KEY = os.environ.get("GEMINI_API_KEY") or load_api_key()
 def search_commons_photos(topic, limit=3):
     """Find relevant, freely reusable images from Wikimedia Commons."""
     try:
+        search_topic = topic.lower().strip()
+        for phrase in (
+            "show me photos of", "show photos of", "show me images of",
+            "show images of", "show me pictures of", "show pictures of",
+            "photos of", "photo of", "images of", "image of",
+            "pictures of", "picture of"
+        ):
+            search_topic = search_topic.replace(phrase, "")
+        search_topic = " ".join(search_topic.split())
+
+        if "bengaluru" in search_topic or "bangalore" in search_topic:
+            search_query = (
+                "filetype:bitmap Bangalore city skyline OR "
+                "Bangalore landmarks OR Bengaluru cityscape OR "
+                "Brigade Road Bengaluru"
+            )
+        else:
+            search_query = f"filetype:bitmap {search_topic}"
+
         params = {
             "action": "query",
             "generator": "search",
-            "gsrsearch": f"filetype:bitmap {topic}",
+            "gsrsearch": search_query,
             "gsrnamespace": "6",
             "gsrlimit": str(limit),
             "prop": "imageinfo",
