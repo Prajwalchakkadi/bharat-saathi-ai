@@ -312,6 +312,20 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                 "User message: " + message
             )
 
+            # Search Wikimedia independently of Gemini response.
+            image_request_terms = (
+                "show photos", "show images", "show pictures",
+                "photo of", "photos of", "image of", "images of",
+                "picture of", "pictures of", "show me a photo",
+                "show me an image", "illustration of"
+            )
+
+            photos = []
+            if not image_part and any(
+                term in message.lower() for term in image_request_terms
+            ):
+                photos = search_commons_photos(message[:120], 3)
+
             gemini_parts = [{"text": prompt}]
             if image_part:
                 gemini_parts.append(image_part)
@@ -351,45 +365,24 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
             ).strip()
 
             if not reply:
-                raise RuntimeError(
-                    "Gemini returned no text. Finish reason: "
-                    + str(candidate.get("finishReason", "unknown"))
-                    + ". Response: " + json.dumps(result)[:1200]
-                )
+                finish_reason = candidate.get("finishReason", "unknown")
 
-            if not reply:
-                raise ValueError("Gemini returned an empty response")
-
-            photos = []
-            if not image_part:
-                if service == "student":
-                    photo_topic = "education learning " + message[:80]
-                elif service == "shopping":
-                    photo_topic = "product photography " + message[:80]
-                elif service == "story":
-                    photo_topic = "storybook illustration " + message[:80]
-                elif service == "family":
-                    photo_topic = "family activities and family life"
-                elif service == "health":
-                    photo_topic = "healthy lifestyle nutrition and exercise"
-                elif service == "bank":
-                    photo_topic = "digital banking UPI payment smartphone"
-                elif service == "drishti":
-                    photo_topic = "everyday objects photography"
+                if finish_reason == "RECITATION":
+                    reply = (
+                        "I couldn't generate that response because it may "
+                        "resemble copyrighted material. I can help with an "
+                        "original explanation or summary instead."
+                    )
+                elif photos:
+                    reply = (
+                        "I found some related photographs for you. "
+                        "Please see the images below."
+                    )
                 else:
-                    photo_topic = "India education technology daily life"
-
-            image_request_terms = (
-                "show photos", "show images", "show pictures",
-                "photo of", "photos of", "image of", "images of",
-                "picture of", "pictures of", "show me a photo",
-                "show me an image", "illustration of"
-            )
-
-            if any(term in message.lower() for term in image_request_terms):
-                photos = search_commons_photos(message[:120], 3)
-            else:
-                photos = []
+                    raise RuntimeError(
+                        "Gemini returned no text. Finish reason: "
+                        + str(finish_reason)
+                    )
 
             self.send_json({
                 "assistant": "ಭಾರತ ಸಾಥಿ AI",
