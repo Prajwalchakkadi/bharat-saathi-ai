@@ -379,7 +379,7 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                 else:
                     photo_topic = "India education technology daily life"
 
-                image_request_terms = (
+            image_request_terms = (
                 "show photos", "show images", "show pictures",
                 "photo of", "photos of", "image of", "images of",
                 "picture of", "pictures of", "show me a photo",
