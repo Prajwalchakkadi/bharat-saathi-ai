@@ -1,3 +1,4 @@
+
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
@@ -5,6 +6,7 @@ import base64
 import urllib.request
 import urllib.error
 import urllib.parse
+
 
 def load_api_key():
     try:
@@ -16,12 +18,15 @@ def load_api_key():
         pass
     return None
 
+
 API_KEY = os.environ.get("GEMINI_API_KEY") or load_api_key()
+
 
 def search_commons_photos(topic, limit=3):
     """Find relevant, freely reusable images from Wikimedia Commons."""
     try:
         search_topic = topic.lower().strip()
+
         for phrase in (
             "show me photos of", "show photos of", "show me images of",
             "show images of", "show me pictures of", "show pictures of",
@@ -29,6 +34,7 @@ def search_commons_photos(topic, limit=3):
             "pictures of", "picture of"
         ):
             search_topic = search_topic.replace(phrase, "")
+
         search_topic = " ".join(search_topic.split())
 
         if "bengaluru" in search_topic or "bangalore" in search_topic:
@@ -53,49 +59,75 @@ def search_commons_photos(topic, limit=3):
             "format": "json",
             "formatversion": "2"
         }
+
         query = urllib.parse.urlencode(params)
         url = "https://commons.wikimedia.org/w/api.php?" + query
+
         request = urllib.request.Request(
             url,
-            headers={"User-Agent": "BharatSaathiAI/1.0 (educational project)"}
+            headers={
+                "User-Agent": "BharatSaathiAI/1.0 (educational project)"
+            }
         )
+
         with urllib.request.urlopen(request, timeout=12) as response:
             result = json.loads(response.read().decode("utf-8"))
 
         photos = []
+
         for page in result.get("query", {}).get("pages", []):
             info_list = page.get("imageinfo", [])
+
             if not info_list:
                 continue
+
             info = info_list[0]
             thumb = info.get("thumburl", "")
             source = info.get("descriptionurl", "")
+
             if not thumb.startswith("https://") or not source.startswith("https://"):
                 continue
 
             metadata = info.get("extmetadata", {})
+
             photos.append({
                 "title": page.get("title", "Wikimedia Commons image"),
                 "url": thumb,
                 "source": source,
-                "license": metadata.get("LicenseShortName", {}).get("value", "See source page"),
-                "artist": metadata.get("Artist", {}).get("value", "See source page")
+                "license": metadata.get(
+                    "LicenseShortName", {}
+                ).get("value", "See source page"),
+                "artist": metadata.get(
+                    "Artist", {}
+                ).get("value", "See source page")
             })
+
         return photos
+
     except Exception as error:
         print("Wikimedia photo search unavailable:", str(error))
         return []
-
 
 class BharatSaathiHandler(BaseHTTPRequestHandler):
 
     def send_json(self, data, status=200):
         body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header(
+            "Content-Type",
+            "application/json; charset=utf-8"
+        )
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header(
+            "Access-Control-Allow-Methods",
+            "GET, HEAD, POST, OPTIONS"
+        )
+        self.send_header(
+            "Access-Control-Allow-Headers",
+            "Content-Type"
+        )
+        self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
@@ -105,7 +137,10 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         if self.path in ("/", "/api/health"):
             self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header(
+                "Content-Type",
+                "application/json; charset=utf-8"
+            )
             self.send_header("Content-Length", "0")
             self.send_header("Access-Control-Allow-Origin", "*")
             self.end_headers()
@@ -115,6 +150,27 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
             self.end_headers()
 
     def do_GET(self):
+
+        # TEMPORARY DIAGNOSTIC ENDPOINT.
+        if self.path == "/api/diag-ip":
+            try:
+                with urllib.request.urlopen(
+                    "https://api.ipify.org",
+                    timeout=10
+                ) as response:
+                    ip = response.read().decode().strip()
+
+                self.send_json({
+                    "render_outbound_ip": ip
+                })
+
+            except Exception as error:
+                self.send_json({
+                    "error": str(error)
+                }, 502)
+
+            return
+
         if self.path == "/":
             self.send_json({
                 "status": "online",
@@ -123,40 +179,56 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                 "health": "/api/health",
                 "chat": "/api/chat"
             })
+
         elif self.path == "/api/health":
             self.send_json({
                 "status": "online",
                 "assistant": "ಭಾರತ ಸಾಥಿ AI",
                 "ai_configured": bool(API_KEY)
             })
+
         else:
-            self.send_json({"error": "Endpoint not found"}, 404)
+            self.send_json({
+                "error": "Endpoint not found"
+            }, 404)
 
     def do_POST(self):
+
         if self.path != "/api/chat":
-            self.send_json({"error": "Endpoint not found"}, 404)
+            self.send_json({
+                "error": "Endpoint not found"
+            }, 404)
             return
 
         try:
             if not API_KEY:
-                self.send_json({"error": "Gemini API key is missing"}, 500)
+                self.send_json({
+                    "error": "Gemini API key is missing"
+                }, 500)
                 return
 
             length = int(self.headers.get("Content-Length", 0))
             data = json.loads(self.rfile.read(length))
+
             message = str(data.get("message", "")).strip()
             language = data.get("language", "en-IN")
             service = str(data.get("service", "general")).lower()
 
             if not message:
-                self.send_json({"error": "Message is required"}, 400)
+                self.send_json({
+                    "error": "Message is required"
+                }, 400)
                 return
 
             languages = {
-                "en": "English", "en-IN": "English",
-                "kn": "Kannada", "kn-IN": "Kannada",
-                "hi": "Hindi", "hi-IN": "Hindi"
+                "en": "English",
+                "en-IN": "English",
+                "kn": "Kannada",
+                "kn-IN": "Kannada",
+                "hi": "Hindi",
+                "hi-IN": "Hindi"
             }
+
             language_name = languages.get(language, "English")
 
             image_data = data.get("image")
@@ -164,35 +236,61 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
 
             if image_data:
                 if not isinstance(image_data, dict):
-                    self.send_json({"error": "Invalid image data"}, 400)
+                    self.send_json({
+                        "error": "Invalid image data"
+                    }, 400)
                     return
 
                 mime_type = image_data.get("mimeType", "")
                 encoded_image = image_data.get("data", "")
 
-                if mime_type not in ("image/jpeg", "image/png", "image/webp", "application/pdf"):
-                    self.send_json({"error": "Only JPEG, PNG, WebP images and PDF documents are supported"}, 400)
+                if mime_type not in (
+                    "image/jpeg",
+                    "image/png",
+                    "image/webp",
+                    "application/pdf"
+                ):
+                    self.send_json({
+                        "error": (
+                            "Only JPEG, PNG, WebP images "
+                            "and PDF documents are supported"
+                        )
+                    }, 400)
                     return
 
                 try:
-                    decoded_image = base64.b64decode(encoded_image, validate=True)
+                    decoded_image = base64.b64decode(
+                        encoded_image,
+                        validate=True
+                    )
                 except Exception:
-                    self.send_json({"error": "Invalid image encoding"}, 400)
+                    self.send_json({
+                        "error": "Invalid image encoding"
+                    }, 400)
                     return
 
-                if not decoded_image or len(decoded_image) > 5 * 1024 * 1024:
-                    self.send_json({"error": "Image must be between 1 byte and 5 MB"}, 400)
+                if (
+                    not decoded_image
+                    or len(decoded_image) > 5 * 1024 * 1024
+                ):
+                    self.send_json({
+                        "error": (
+                            "Image must be between 1 byte and 5 MB"
+                        )
+                    }, 400)
                     return
 
                 image_part = {
                     "inline_data": {
                         "mime_type": mime_type,
-                        "data": base64.b64encode(decoded_image).decode("ascii")
+                        "data": base64.b64encode(
+                            decoded_image
+                        ).decode("ascii")
                     }
                 }
 
-
             student_instructions = ""
+
             if service in ("student", "general"):
                 student_instructions = (
                     "You are Student Saathi, an expert and patient academic tutor. "
@@ -208,6 +306,7 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                 )
 
             bank_instructions = ""
+
             if service in ("bank", "general"):
                 bank_instructions = (
                     "You are Bank Saathi, a careful and helpful Indian banking guide. "
@@ -230,6 +329,7 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                 )
 
             shopping_instructions = ""
+
             if service in ("shopping", "general"):
                 shopping_instructions = (
                     "You are Shopping Saathi, an Indian shopping assistant. "
@@ -244,6 +344,7 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                 )
 
             drishti_instructions = ""
+
             if service in ("drishti", "general"):
                 drishti_instructions = (
                     "You are Drishti Saathi, a patient visual and document "
@@ -266,6 +367,7 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                 )
 
             family_instructions = ""
+
             if service in ("family", "general"):
                 family_instructions = (
                     "You are Family Saathi, a kind and practical family assistant. "
@@ -279,6 +381,7 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                 )
 
             health_instructions = ""
+
             if service in ("health", "general"):
                 health_instructions = (
                     "You are Health Saathi, a careful health information assistant. "
@@ -292,6 +395,7 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                 )
 
             story_instructions = ""
+
             if service in ("story", "general"):
                 story_instructions = (
                     "You are Story Saathi, a creative multilingual storyteller. "
@@ -348,18 +452,25 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
             )
 
             photos = []
+
             if not image_part and any(
-                term in message.lower() for term in image_request_terms
+                term in message.lower()
+                for term in image_request_terms
             ):
-                photos = search_commons_photos(message[:120], 3)
+                photos = search_commons_photos(
+                    message[:120],
+                    3
+                )
 
             gemini_parts = [{"text": prompt}]
+
             if image_part:
                 gemini_parts.append(image_part)
 
             payload = json.dumps({
-                "model": "models/gemini-3.5-flash-lite",
-                "contents": [{"parts": gemini_parts}]
+                "contents": [{
+                    "parts": gemini_parts
+                }]
             }).encode("utf-8")
 
             request = urllib.request.Request(
@@ -372,27 +483,37 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                 method="POST"
             )
 
-            with urllib.request.urlopen(request, timeout=60) as response:
-                result = json.loads(response.read().decode("utf-8"))
+            with urllib.request.urlopen(
+                request,
+                timeout=60
+            ) as response:
+                result = json.loads(
+                    response.read().decode("utf-8")
+                )
 
             candidates = result.get("candidates") or []
+
             if not candidates:
                 raise RuntimeError(
-                    "Gemini returned no candidates: " + json.dumps(result)[:1200]
+                    "Gemini returned no candidates: "
+                    + json.dumps(result)[:1200]
                 )
 
             candidate = candidates[0]
             content = candidate.get("content") or {}
             parts = content.get("parts") or []
 
-            reply = "\\n".join(
+            reply = "\n".join(
                 part.get("text", "")
                 for part in parts
                 if isinstance(part, dict) and part.get("text")
             ).strip()
 
             if not reply:
-                finish_reason = candidate.get("finishReason", "unknown")
+                finish_reason = candidate.get(
+                    "finishReason",
+                    "unknown"
+                )
 
                 if finish_reason == "RECITATION":
                     reply = (
@@ -400,11 +521,13 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
                         "resemble copyrighted material. I can help with an "
                         "original explanation or summary instead."
                     )
+
                 elif photos:
                     reply = (
                         "I found some related photographs for you. "
                         "Please see the images below."
                     )
+
                 else:
                     raise RuntimeError(
                         "Gemini returned no text. Finish reason: "
@@ -421,8 +544,17 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
             })
 
         except urllib.error.HTTPError as error:
-            details = error.read().decode("utf-8", errors="replace")
-            print("Gemini API error:", error.code, details)
+            details = error.read().decode(
+                "utf-8",
+                errors="replace"
+            )
+
+            print(
+                "Gemini API error:",
+                error.code,
+                details
+            )
+
             self.send_json({
                 "error": "Gemini API request failed",
                 "details": details[:1000]
@@ -430,11 +562,23 @@ class BharatSaathiHandler(BaseHTTPRequestHandler):
 
         except Exception as error:
             print("Backend error:", str(error))
-            self.send_json({"error": str(error)}, 500)
+
+            self.send_json({
+                "error": str(error)
+            }, 500)
 
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8001"))
-    server = HTTPServer(("0.0.0.0", port), BharatSaathiHandler)
-    print(f"ಭಾರತ ಸಾಥಿ AI Gemini backend running on port {port}")
+
+    server = HTTPServer(
+        ("0.0.0.0", port),
+        BharatSaathiHandler
+    )
+
+    print(
+        f"ಭಾರತ ಸಾಥಿ AI Gemini backend running on port {port}"
+    )
+
     server.serve_forever()
+
